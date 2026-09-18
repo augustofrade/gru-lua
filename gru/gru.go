@@ -33,14 +33,7 @@ func DoFile(file *string) {
 	initGru()
 
 	if err := lua.DoFile(_l, *file); err != nil {
-		_l.Field(lua.RegistryIndex, errorCallbackRegistryKey)
-		if _l.IsFunction(-1) {
-			_l.PushString(err.Error())
-			_l.ProtectedCall(1, 0, 0)
-		} else {
-			_l.Pop(1)
-		}
-		fmt.Println(err)
+		handleRuntimeError(_l, err)
 	}
 }
 
@@ -49,7 +42,7 @@ func Evalute(code *string) {
 	initGru()
 
 	if err := lua.DoString(_l, *code); err != nil {
-		fmt.Println(err)
+		handleRuntimeError(_l, err)
 	}
 }
 
