@@ -2,11 +2,14 @@ package gru
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/Shopify/go-lua"
 	"github.com/augustofrade/gru-lua/gru/definitions"
 	"github.com/augustofrade/gru-lua/gru/internal/luautil"
 )
+
+var benchmarkStartTime *time.Time = nil
 
 func NewRuntimeModule() definitions.GruModule {
 	module := definitions.NewModule("runtime", "Provides direct access to the runtime")
@@ -17,6 +20,12 @@ func NewRuntimeModule() definitions.GruModule {
 
 	module.FunctionBuilder("on_error", "Set function as callback to be triggered on runtime errors", runtimeOnError).
 		Param("callback_fn", "fun(err: string)", "Function to be executed on runtime error. Provides the error message").
+		Register()
+
+	module.FunctionBuilder("benchmark_execution",
+		"Benchmarks execution time of the program from the point in time it's called until the end of the execution.",
+		runtimeBenchmarkExecution).
+		ReturnsNil().
 		Register()
 
 	return module
@@ -46,5 +55,17 @@ func handleRuntimeError(l *lua.State, err error) {
 	} else {
 		fmt.Println(err)
 		l.Pop(1)
+	}
+}
+
+func runtimeBenchmarkExecution(l *lua.State) int {
+	now := time.Now()
+	benchmarkStartTime = &now
+	return 0
+}
+
+func handleRuntimeExecutionBenchmark() {
+	if benchmarkStartTime != nil {
+		fmt.Printf("Finished execution in %v\n", time.Since(*benchmarkStartTime))
 	}
 }

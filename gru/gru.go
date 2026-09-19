@@ -1,8 +1,6 @@
 package gru
 
 import (
-	"fmt"
-
 	"github.com/Shopify/go-lua"
 	"github.com/augustofrade/gru-lua/gru/definitions"
 )
@@ -35,6 +33,7 @@ func DoFile(file *string) {
 	if err := lua.DoFile(_l, *file); err != nil {
 		handleRuntimeError(_l, err)
 	}
+	handleRuntimeExecutionBenchmark()
 }
 
 // Evalutes the passed Lua code
@@ -44,6 +43,7 @@ func Evalute(code *string) {
 	if err := lua.DoString(_l, *code); err != nil {
 		handleRuntimeError(_l, err)
 	}
+	handleRuntimeExecutionBenchmark()
 }
 
 // Sets all default Go Gru modules into a module sice.

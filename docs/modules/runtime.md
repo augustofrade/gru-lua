@@ -18,9 +18,9 @@ Example:
 print(gru.runtime.version())
 ```
 
-### on_error(callback: function) -> nil
+### on_error(callback: function(err: string)) -> nil
 
-Registers a callback to be triggered on runtime errors.
+Registers a callback to be triggered on runtime errors. The callback function receives the runtime error as argument.
 
 Errors:
 
@@ -29,7 +29,22 @@ Errors:
 Example:
 
 ```lua
-gru.runtime.on_error(function()
-  print("Program crashed")
+gru.runtime.on_error(function(err)
+  print("Program crashed: " .. err)
 end)
+```
+
+### benchmark_execution() -> nil
+
+Benchmarks execution time of the program from the point in time it's called until the end of the execution.
+
+Example:
+
+```lua
+gru.runtime.benchmark_execution()
+
+-- do stuff...
+-- EOF
+
+-- "Finished execution in 500ms"
 ```
