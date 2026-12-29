@@ -12,14 +12,14 @@ func NewTimeModule() definitions.GruModule {
 	module := definitions.NewModule("time", "Time related operations")
 
 	module.HasCustomType("GruTime", "Table with useful time-related functions").
-		Prop("year", "func(): integer", "Year of the time table").
-		Prop("month", "func(): integer", "Month of the time table").
-		Prop("day", "func(): integer", "Day of the time table").
-		Prop("date_only", "func(): string", "Date formated as YYYY-MM-DD").
-		Prop("time_only", "func(): string", "Time formated as hh:mm:ss").
-		Prop("datetime", "func(): string", "Date and time formated as YYYY-MM-DD hh:mm:ss").
-		Prop("RFC3339", "func(): string", "Date and time in RFC3339 format").
-		Prop("unix", "func(): integer", "Unix epoch time of the table")
+		Prop("year", "fun(): integer", "Year of the time table").
+		Prop("month", "fun(): integer", "Month of the time table").
+		Prop("day", "fun(): integer", "Day of the time table").
+		Prop("date_only", "fun(): string", "Date formated as YYYY-MM-DD").
+		Prop("time_only", "fun(): string", "Time formated as hh:mm:ss").
+		Prop("datetime", "fun(): string", "Date and time formated as YYYY-MM-DD hh:mm:ss").
+		Prop("RFC3339", "fun(): string", "Date and time in RFC3339 format").
+		Prop("unix", "fun(): integer", "Unix epoch time of the table")
 
 	module.FunctionBuilder("sleep", "Sleeps for <duration> seconds", timeSleep).
 		NumberParam("seconds", "Duration in seconds").

@@ -40,7 +40,7 @@ gru.assert.equals(json.title, "Gru's post", "json.title")
 print(gru.colors.green("PATCH request successful. Updated title:"), json.title)
 
 -- Build the response file path with a nice API
-local filename = "gru-" .. gru.time.unix() .. "-http-response.json"
+local filename = "gru-" .. gru.time.now().datetime() .. "-http-response.json"
 local distPath = gru.path.join("./", "http", filename)
 
 -- Directly save the JSON in a file
