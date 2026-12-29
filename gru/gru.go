@@ -1,6 +1,8 @@
 package gru
 
 import (
+	"os"
+
 	"github.com/Shopify/go-lua"
 	"github.com/augustofrade/gru-lua/gru/definitions"
 )
@@ -21,6 +23,8 @@ func initGru() {
 	_l = lua.NewState()
 
 	lua.OpenLibraries(_l)
+
+	setArgv(_l)
 
 	InitDefaultModules()
 	RegisterDefaultModules()
@@ -88,4 +92,15 @@ func RegisterGruModule(module definitions.GruModule) {
 	// therefore the top of the stack is the module Lua table
 	// gruTable[module.Name] = moduleTable
 	_l.SetField(-2, module.Name)
+}
+
+// Shopify's go-lua doesn't handle argv automatically
+func setArgv(l *lua.State) {
+	args := os.Args[1:]
+	l.CreateTable(0, len(args))
+	for i, v := range args {
+		_l.PushString(v)
+		_l.RawSetInt(-2, i+1)
+	}
+	l.SetGlobal("arg")
 }
