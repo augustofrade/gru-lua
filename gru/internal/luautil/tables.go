@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/Shopify/go-lua"
+	"github.com/augustofrade/gru-lua/gru/definitions"
 )
 
 // Gets the length of the table at index of stack
@@ -162,4 +163,48 @@ func LuaTableToGo(l *lua.State, index int) any {
 	}
 
 	return result
+}
+
+// Lua implementation of GruModuleCustomType,
+// responsible only for pushing functions and props to a custom type table,
+// does not handle code generation.
+type LuaGruCustomType struct {
+	functions  map[string]definitions.LuaInteropFunc
+	properties map[string]any
+}
+
+func NewObjectTable() *LuaGruCustomType {
+	return &LuaGruCustomType{
+		functions:  map[string]definitions.LuaInteropFunc{},
+		properties: map[string]any{},
+	}
+}
+
+func (ct *LuaGruCustomType) Function(name string, fn definitions.LuaInteropFunc) *LuaGruCustomType {
+	ct.functions[name] = fn
+	return ct
+}
+
+func (ct *LuaGruCustomType) Prop(name string, v any) *LuaGruCustomType {
+	ct.properties[name] = v
+	return ct
+}
+
+// Pushes the table with its functions and props onto the stack
+func (ct *LuaGruCustomType) Push(l *lua.State) int {
+	l.CreateTable(0, len(ct.functions))
+
+	for name, fn := range ct.functions {
+		l.PushGoFunction(lua.Function(fn))
+		// tbl[name] = fn
+		l.SetField(-2, name)
+	}
+
+	for name, v := range ct.properties {
+		PushValue(l, v)
+		// tbl[name] = v
+		l.SetField(-2, name)
+	}
+
+	return 1
 }

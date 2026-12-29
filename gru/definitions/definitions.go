@@ -2,6 +2,10 @@ package definitions
 
 import "github.com/Shopify/go-lua"
 
+// Definitions of types in gru, mostly used for type generation.
+// Apart from GruModule and GruFunction,
+// they do not interact with the lua vm
+
 type LuaInteropFunc func(l *lua.State) int
 
 // A module that is accessible in Lua with the default gru table: gru.<module-name>
