@@ -78,6 +78,10 @@ func NewFsModule() definitions.GruModule {
 		ReturnsWithError("GruFileInfo").
 		Register()
 
+	module.FunctionBuilder("temp_dir", "Returns the default directory to use for temporary files.", fsTempDir).
+		ReturnsString().
+		Register()
+
 	return module
 }
 
@@ -275,4 +279,9 @@ func fsStat(l *lua.State) int {
 	fileInfo["size"] = stat.Size()
 
 	return luautil.TableResult(l, fileInfo)
+}
+
+func fsTempDir(l *lua.State) int {
+	l.PushString(os.TempDir())
+	return 1
 }

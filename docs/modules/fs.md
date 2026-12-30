@@ -214,3 +214,19 @@ if err then
   return
 end
 ```
+
+### temp_dir() -> string
+
+Leverages go's os.TempDir():
+
+Returns the default directory to use for temporary files.
+On Unix systems, it returns $TMPDIR if non-empty, else /tmp.
+On Windows, it uses GetTempPath, returning the first non-empty
+value from %TMP%, %TEMP%, %USERPROFILE%, or the Windows directory.
+
+Example:
+
+```lua
+print(gru.fs.temp_dir())
+-- prints '/tmp' on a Unix system
+```
