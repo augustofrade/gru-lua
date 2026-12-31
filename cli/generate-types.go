@@ -66,9 +66,11 @@ func buildTypeAnnotations() []byte {
 			}
 			builder.WriteString(")")
 			if len(function.ReturnTypes) > 0 {
-				builder.WriteString(": " + strings.Join(function.ReturnTypes, ", "))
+				builder.WriteString(": ")
+				builder.WriteString(strings.Join(function.ReturnTypes, ", "))
 			}
-			builder.WriteString(" " + function.Description)
+			builder.WriteString(" ")
+			builder.WriteString(function.Description)
 		}
 		builder.WriteString("\n")
 		if len(module.Types) > 0 {
