@@ -1,7 +1,9 @@
 package gru
 
 import (
+	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/Shopify/go-lua"
 	"github.com/augustofrade/gru-lua/gru/definitions"
@@ -33,6 +35,11 @@ func initGru() {
 // Handles a Lua file
 func DoFile(file *string) {
 	initGru()
+
+	if err := prependScriptDirToPackagePath(*file); err != nil {
+		handleRuntimeError(_l, err)
+		return
+	}
 
 	if err := lua.DoFile(_l, *file); err != nil {
 		handleRuntimeError(_l, err)
@@ -99,8 +106,26 @@ func setArgv(l *lua.State) {
 	args := os.Args[1:]
 	l.CreateTable(0, len(args))
 	for i, v := range args {
-		_l.PushString(v)
-		_l.RawSetInt(-2, i+1)
+		l.PushString(v)
+		l.RawSetInt(-2, i+1)
 	}
 	l.SetGlobal("arg")
+}
+
+// Lua resolves require()s by the CWD instead of the directory of the executed file.
+// This prepends the directory of the file to the VM state, specifying it so imports don't break
+// when calling a file from a directory other than the CWD.
+func prependScriptDirToPackagePath(file string) error {
+	absFile, err := filepath.Abs(file)
+	if err != nil {
+		return err
+	}
+
+	dir := filepath.Dir(absFile)
+
+	setupPackagePath := fmt.Sprintf(`package.path = %q .. package.path`,
+		filepath.Join(dir, "?.lua")+";"+filepath.Join(dir, "?", "init.lua")+";")
+
+	// "Injects" the package.path line into the VM state
+	return lua.DoString(_l, setupPackagePath)
 }
